@@ -6,10 +6,14 @@ import 'package:arab_contracts/core/theme/app_text_styles.dart';
 import 'package:arab_contracts/core/widgets/signature_dialog.dart';
 import 'package:arab_contracts/features/wizard/presentation/cubit/wizard_cubit.dart';
 import 'package:arab_contracts/features/wizard/presentation/cubit/wizard_state.dart';
+import 'package:arab_contracts/features/signing/data/models/signing_contract_model.dart';
+import 'package:arab_contracts/features/signing/data/models/signature_model.dart';
+import 'package:arab_contracts/features/signing/presentation/cubit/signing_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 class StepSuccessPreview extends StatelessWidget {
   const StepSuccessPreview({super.key});
@@ -129,46 +133,21 @@ class StepSuccessPreview extends StatelessWidget {
             vGap(10),
             
             // Signature Boxes
-            Row(
-              children: [
-                Expanded(
-                  child: _buildSignatureBox(
-                    context: context,
-                    isDark: isDark,
-                    title: isServices ? 'توقيع مقدم الخدمة' : 'توقيع المؤجر',
-                    signerName: state.partyOneName,
-                    signDate: state.partyOneDate,
-                    signatureBytes: state.partyOneSignature,
-                    onSign: () => _openSignatureDialog(
-                      context: context,
-                      cubit: cubit,
-                      title: isServices ? 'توقيع مقدم الخدمة' : 'توقيع المؤجر',
-                      initialName: state.partyOneName ?? state.formData['party_one_name'],
-                      isPartyOne: true,
-                    ),
-                    onClear: () => cubit.clearPartyOneSignature(),
-                  ),
-                ),
-                hGap(12),
-                Expanded(
-                  child: _buildSignatureBox(
-                    context: context,
-                    isDark: isDark,
-                    title: isServices ? 'توقيع العميل' : 'توقيع المستأجر',
-                    signerName: state.partyTwoName,
-                    signDate: state.partyTwoDate,
-                    signatureBytes: state.partyTwoSignature,
-                    onSign: () => _openSignatureDialog(
-                      context: context,
-                      cubit: cubit,
-                      title: isServices ? 'توقيع العميل' : 'توقيع المستأجر',
-                      initialName: state.partyTwoName ?? state.formData['party_two_name'],
-                      isPartyOne: false,
-                    ),
-                    onClear: () => cubit.clearPartyTwoSignature(),
-                  ),
-                ),
-              ],
+            _buildSignatureBox(
+              context: context,
+              isDark: isDark,
+              title: isServices ? 'توقيع مقدم الخدمة (الطرف الأول)' : 'توقيع المؤجر (الطرف الأول)',
+              signerName: state.partyOneName,
+              signDate: state.partyOneDate,
+              signatureBytes: state.partyOneSignature,
+              onSign: () => _openSignatureDialog(
+                context: context,
+                cubit: cubit,
+                title: isServices ? 'توقيع مقدم الخدمة' : 'توقيع المؤجر',
+                initialName: state.partyOneName ?? state.formData['party_one_name'],
+                isPartyOne: true,
+              ),
+              onClear: () => cubit.clearPartyOneSignature(),
             ),
             vGap(16),
 
@@ -254,47 +233,35 @@ class StepSuccessPreview extends StatelessWidget {
                       ),
                       elevation: 0,
                     ),
-                    onPressed: !state.disclaimerAccepted
+                    onPressed: !state.disclaimerAccepted || state.partyOneSignature == null
                         ? null
                         : () {
-                            if (state.partyOneSignature == null || state.partyTwoSignature == null) {
-                              showDialog(
-                                context: context,
-                                builder: (context) {
-                                  final isDark = Theme.of(context).brightness == Brightness.dark;
-                                  return Directionality(
-                                    textDirection: TextDirection.rtl,
-                                    child: AlertDialog(
-                                      backgroundColor: isDark ? AppColors.slate800 : AppColors.white,
-                                      title: const Text('توقيعات ناقصة'),
-                                      content: const Text('تنبيه: لم يتم استكمال جميع التوقيعات على العقد. هل ترغب في المتابعة إلى المعاينة وحفظ العقد بدون توقيعات؟'),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.pop(context),
-                                          child: Text(
-                                            'تراجع',
-                                            style: AppTextStyles.labelMedium(isDark ? AppColors.slate400 : AppColors.slate600),
-                                          ),
-                                        ),
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.brandPurple,
-                                            foregroundColor: AppColors.white,
-                                          ),
-                                          onPressed: () {
-                                            Navigator.pop(context);
-                                            context.push('/pdf-preview', extra: state);
-                                          },
-                                          child: const Text('متابعة'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              );
-                            } else {
-                              context.push('/pdf-preview', extra: state);
-                            }
+                            final signingContract = SigningContractModel(
+                              referenceCode: state.referenceCode,
+                              title: contractTitle,
+                              type: state.selectedContractType,
+                              country: country,
+                              createdDate: DateTime.now().toString().substring(0, 10),
+                              partyOneName: state.partyOneName ?? state.formData['party_one_name'] ?? 'الطرف الأول',
+                              partyOneId: state.formData['party_one_id'] ?? '',
+                              partyTwoName: state.partyTwoName ?? state.formData['party_two_name'] ?? 'الطرف الثاني',
+                              partyTwoId: state.formData['party_two_id'] ?? '',
+                              formData: state.formData,
+                            );
+
+                            final signature = SignatureModel(
+                              signatureBytes: state.partyOneSignature!,
+                              signerName: state.partyOneName ?? state.formData['party_one_name'] ?? 'الطرف الأول',
+                              signDate: state.partyOneDate ?? DateFormat('yyyy/MM/dd').format(DateTime.now()),
+                              capturedAt: DateTime.now(),
+                            );
+
+                            context.read<SigningCubit>().initializeWithFirstPartySignature(
+                              contract: signingContract,
+                              signature: signature,
+                            );
+
+                            context.pushReplacement('/signing/share');
                           },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

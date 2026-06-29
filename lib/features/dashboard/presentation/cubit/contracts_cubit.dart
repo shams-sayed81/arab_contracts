@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../signing/data/models/contract_signing_status.dart';
+import '../../../signing/data/models/signature_model.dart';
 
 class ContractModel {
   final String title;
@@ -9,6 +11,9 @@ class ContractModel {
   final String status; // 'مكتمل' or 'مسودة'
   final Map<String, String> formData;
   final bool electronicSignature;
+  final ContractSigningStatus signingStatus;
+  final SignatureModel? firstPartySignature;
+  final SignatureModel? secondPartySignature;
 
   const ContractModel({
     required this.title,
@@ -19,7 +24,38 @@ class ContractModel {
     required this.status,
     required this.formData,
     required this.electronicSignature,
+    this.signingStatus = ContractSigningStatus.draft,
+    this.firstPartySignature,
+    this.secondPartySignature,
   });
+
+  ContractModel copyWith({
+    String? title,
+    String? type,
+    String? country,
+    String? referenceCode,
+    String? date,
+    String? status,
+    Map<String, String>? formData,
+    bool? electronicSignature,
+    ContractSigningStatus? signingStatus,
+    SignatureModel? firstPartySignature,
+    SignatureModel? secondPartySignature,
+  }) {
+    return ContractModel(
+      title: title ?? this.title,
+      type: type ?? this.type,
+      country: country ?? this.country,
+      referenceCode: referenceCode ?? this.referenceCode,
+      date: date ?? this.date,
+      status: status ?? this.status,
+      formData: formData ?? this.formData,
+      electronicSignature: electronicSignature ?? this.electronicSignature,
+      signingStatus: signingStatus ?? this.signingStatus,
+      firstPartySignature: firstPartySignature ?? this.firstPartySignature,
+      secondPartySignature: secondPartySignature ?? this.secondPartySignature,
+    );
+  }
 }
 
 class ContractsState {

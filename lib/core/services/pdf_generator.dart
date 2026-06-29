@@ -265,8 +265,8 @@ class PdfGeneratorService {
                             height: 60,
                             alignment: pw.Alignment.center,
                             child: pw.Text(
-                              'لم يتم التوقيع',
-                              style: pw.TextStyle(font: cairoFont, fontSize: 9, color: PdfColor.fromInt(0xFF94A3B8)),
+                              'بانتظار توقيع الطرف الثاني',
+                              style: pw.TextStyle(font: cairoFont, fontSize: 9, color: PdfColor.fromInt(0xFFE28743)),
                               textDirection: pw.TextDirection.rtl,
                             ),
                           ),

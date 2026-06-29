@@ -14,6 +14,13 @@ import 'package:arab_contracts/features/wizard/presentation/views/create_mode_vi
 import 'package:arab_contracts/features/wizard/presentation/views/professional_editor_view.dart';
 import 'package:arab_contracts/features/wizard/presentation/cubit/wizard_state.dart';
 import 'package:arab_contracts/features/subscription/presentation/views/plan_selection_view.dart';
+import 'package:arab_contracts/features/signing/data/models/signing_contract_model.dart';
+import 'package:arab_contracts/features/signing/presentation/views/contract_review_view.dart';
+import 'package:arab_contracts/features/signing/presentation/views/first_party_sign_view.dart';
+import 'package:arab_contracts/features/signing/presentation/views/share_contract_view.dart';
+import 'package:arab_contracts/features/signing/presentation/views/second_party_review_view.dart';
+import 'package:arab_contracts/features/signing/presentation/views/second_party_sign_view.dart';
+import 'package:arab_contracts/features/signing/presentation/views/contract_completed_view.dart';
 import 'package:go_router/go_router.dart';
 
 class RoutesList {
@@ -85,6 +92,33 @@ class RoutesList {
     GoRoute(
       path: '/plan-selection',
       builder: (context, state) => const PlanSelectionView(),
+    ),
+    GoRoute(
+      path: '/signing/review',
+      builder: (context, state) {
+        final signingContract = state.extra as SigningContractModel;
+        return ContractReviewView(contract: signingContract);
+      },
+    ),
+    GoRoute(
+      path: '/signing/sign-first',
+      builder: (context, state) => const FirstPartySignView(),
+    ),
+    GoRoute(
+      path: '/signing/share',
+      builder: (context, state) => const ShareContractView(),
+    ),
+    GoRoute(
+      path: '/signing/second-party-review',
+      builder: (context, state) => const SecondPartyReviewView(),
+    ),
+    GoRoute(
+      path: '/signing/sign-second',
+      builder: (context, state) => const SecondPartySignView(),
+    ),
+    GoRoute(
+      path: '/signing/completed',
+      builder: (context, state) => const ContractCompletedView(),
     ),
   ];
 }

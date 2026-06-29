@@ -1,6 +1,7 @@
 import 'package:arab_contracts/features/dashboard/presentation/cubit/contracts_cubit.dart';
 import 'package:arab_contracts/features/subscription/presentation/cubit/subscription_cubit.dart';
 import 'package:arab_contracts/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:arab_contracts/features/signing/presentation/cubit/signing_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,6 +27,9 @@ void main() async {
         ),
         BlocProvider(
           create: (_) => AuthCubit(),
+        ),
+        BlocProvider(
+          create: (_) => SigningCubit(),
         ),
       ],
       child: const MyApp(),

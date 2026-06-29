@@ -3,8 +3,13 @@ import 'package:arab_contracts/core/theme/app_colors.dart';
 import 'package:arab_contracts/core/theme/app_text_styles.dart';
 import 'package:arab_contracts/features/dashboard/presentation/cubit/contracts_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../signing/data/models/contract_signing_status.dart';
+import '../../../signing/data/models/signing_contract_model.dart';
+import '../../../signing/presentation/cubit/signing_cubit.dart';
 
 class ContractDetailsView extends StatelessWidget {
   final ContractModel contract;
@@ -15,10 +20,12 @@ class ContractDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isServices = contract.type == 'services';
+    final isNotCompleted = contract.signingStatus != ContractSigningStatus.completed;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
+        backgroundColor: isDark ? AppColors.slate900 : AppColors.slate50,
         appBar: AppBar(
           title: Text(contract.title),
           leading: IconButton(
@@ -97,6 +104,57 @@ class ContractDetailsView extends StatelessWidget {
             ),
           ),
         ),
+        bottomNavigationBar: isNotCompleted
+            ? Container(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.slate900 : AppColors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.pureBlack.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 52.h,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.brandPurple,
+                      foregroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                      elevation: 0,
+                    ),
+                    onPressed: () {
+                      final signingContract = SigningContractModel(
+                        referenceCode: contract.referenceCode,
+                        title: contract.title,
+                        type: contract.type,
+                        country: contract.country,
+                        createdDate: contract.date,
+                        partyOneName: contract.formData['party_one_name'] ?? contract.formData['provider_name'] ?? 'الطرف الأول',
+                        partyOneId: contract.formData['party_one_id'] ?? contract.formData['provider_id'] ?? '',
+                        partyTwoName: contract.formData['party_two_name'] ?? contract.formData['client_name'] ?? 'الطرف الثاني',
+                        partyTwoId: contract.formData['party_two_id'] ?? contract.formData['client_id'] ?? '',
+                        formData: contract.formData,
+                        signingStatus: contract.signingStatus,
+                        firstPartySignature: contract.firstPartySignature,
+                        secondPartySignature: contract.secondPartySignature,
+                      );
+                      context.read<SigningCubit>().startReview(signingContract);
+                      context.push('/signing/review', extra: signingContract);
+                    },
+                    icon: Icon(Icons.draw_outlined, size: 20.r),
+                    label: Text(
+                      'بدء توقيع العقد',
+                      style: AppTextStyles.titleSmall(AppColors.white).copyWith(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }
